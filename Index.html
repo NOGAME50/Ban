@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ht">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CHECK BAN BY</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #fefefe;
+      text-align: center;
+      padding: 40px;
+}
+    h1 {
+      color: #e91e63;
+      font-size: 32px;
+      margin-bottom: 30px;
+}
+    input {
+      padding: 10px;
+      width: 250px;
+      font-size: 16px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+}
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #4CAF50;
+      color: white;
+}
+    #result {
+      margin-top: 30px;
+      font-size: 18px;
+}
+    img {
+      max-width: 200px;
+      margin-top: 15px;
+}
+  </style>
+</head>
+<body>
+
+  <h1>CHECK BAN BY</h1>
+
+  <input type="text" id="phoneNumber" placeholder="Antre nimewo telefòn" />
+  <br/>
+  <button id="checkStatus">Verifye Nimewo</button>
+
+  <div id="result"></div>
+
+  <script>
+    const apiKey = "IDakBi8GemJXFFQt9YuQ2iV3NdBYJQBc"; // IPQS API key ou
+
+    document.getElementById("checkStatus").addEventListener("click", async () => {
+      const number = document.getElementById("phoneNumber").value.trim();
+      const resultDiv = document.getElementById("result");
+
+      if (!number) {
+        resultDiv.innerHTML = `<p style="color:gray;">Tanpri mete yon nimewo telefòn.</p>`;
+        return;
+}
+
+      const url = `https://ipqualityscore.com/api/json/phone/${apiKey}/${number}?country=HT`;
+
+      try {
+        const response = await fetch(url);
+        const data = await response.json();
+
+        let output = "";
+
+        if (data.valid === false) {
+          output = `<p style="color:red;">❌ Nimewo sa pa valab.</p>`;
+} else {
+          output += `<p style="color:green;">✅ Nimewo sa valab.</p>`;
+}
+
+        if (data.recent_abuse === true || data.active === false) {
+          output += `
+            <img src="https://i.imgur.com/1XQ9ZzF.png" alt="Banni" />
+            <p style="color:red; font-weight:bold;">IL M'A DÉRESPECTÉ, JE L'AI BANNI COMME UNE SALOPETTE</p>
+          `;
+} else {
+          output += `
+            <p style="color:green; font-weight:bold;">IL EST VIVANT TOUJOURS MAIS BIEN IL VA SE BAN BY</p>
+          `;
+}
+
+        if (data.spam_score>= 0.7) {
+          output += `<p style="color:red; font-weight:bold;">⚠️ Nimewo sa gen gwo risk SPAM!</p>`;
+} else {
+          output += `<p style="color:green; font-weight:bold;">✅ Nimewo sa pa spam.</p>`;
+}
+
+        resultDiv.innerHTML = output;
+} catch (error) {
+        resultDiv.innerHTML = `<p style="color:red;">Erè pandan verifikasyon. Tanpri eseye ankò.</p>`;
+        console.error(error);
+}
+});
+  </script>
+
+</body>
+</html>
